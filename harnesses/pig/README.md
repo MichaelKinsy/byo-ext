@@ -21,7 +21,7 @@ This directory is exported from `components/kagent/harness` of [MichaelKinsy/pig
 
 | Component | Version | Status |
 | --- | --- | --- |
-| kagent | `v1.0.0` (`api.kagent.dev/v1alpha3`) | the version the adapter's kagent packages and the chart are written against; the adapter pins its commit `a08cde76ad64` as a Go pseudo-version |
+| kagent | `v1.0.1` (`api.kagent.dev/v1alpha3`) | the version the adapter's kagent packages and the chart target; the adapter pins its commit `558e3d761d8e` as a Go pseudo-version (cluster verification below was run on `v1.0.0-rc3` and `v1.0.0`) |
 | Agent Substrate | `v1.0.0` (`ate.dev/v1`) | the chart's tested version; preview gates `PerTemplateSnapshotLocation` and `GoldenEgressPolicy` are required |
 | PiG | commit `51cc9f6f56be2ddcbd010e26db311814e9ddf08b` (the 0.8.0 line, branch `fix/pi-pin-bump`, not yet tagged; earlier images used `v0.7.0`) | built from source at that exact commit; the build fails if it cannot be fetched or is not that commit |
 | Go | 1.27.3 | adapter and Piglet builder |
@@ -52,7 +52,7 @@ What the image holds (everything is baked: the Substrate sandbox runs the Actor 
 | OS | `bash ca-certificates curl git python3 python3-pip python3-venv` from a snapshot.debian.org timestamp; user and group 65532 |
 | Go toolchain | Go 1.27.3 in `/usr/local/go` |
 | tools | `gh` 2.103.3, `rg` (ripgrep) 15.2.0, `fd` 10.5.1, `jq` 1.8.2 |
-| PiG | `/usr/local/bin/pig`: PiG v0.7.0 with the `kagent` Piglet fused in |
+| PiG | `/usr/local/bin/pig`: PiG (the commit pinned by `ARG PIG_COMMIT` in the Dockerfile) with the `kagent` Piglet fused in |
 | adapter | `/usr/local/bin/kagent-pig` |
 
 Every archive is pinned by sha256 (`ADD --checksum`), the base images by digest, Go modules by `go.sum`. The image has no `ENTRYPOINT`, no `CMD` and no health check:
@@ -165,7 +165,7 @@ CI checks only that the image builds.
 - Approvals are decided on the adapter side: when a call needs approval the adapter stops PiG, records the pending call durably, and on approval runs the MCP call itself, appends its
   result to the PiG session, and starts PiG again with one short continuation prompt. Other calls of the same assistant message are reported as not executed and may be re-issued.
 - If the process dies after a decision was recorded but before the continuation finished, the turn ends as `ErrSessionAbandoned`; an approved call is never run twice automatically.
-- `SessionService.RevertSession` (kagent v1.0.0) restores a crashed Actor to its last durable snapshot: `/data` comes back as it was at that suspend and nothing is replayed. Work after the snapshot is lost, and
+- `SessionService.RevertSession` (kagent v1.0.0 / v1.0.1) restores a crashed Actor to its last durable snapshot: `/data` comes back as it was at that suspend and nothing is replayed. Work after the snapshot is lost, and
   an MCP call made after it is not undone. kagent fails the task that was running at the crash. If that task was the continuation of a parked approval, the restored `/data` still holds its waiting record, so
   on restore the adapter asks kagent's TaskStore (at `control_plane_url`) whether the task is still open; when it has ended the record is cancelled like a client's cancel of a parked task and the session takes new
   messages. If the TaskStore cannot be asked or does not know the task, the task stays parked and the reason is logged (`kept the parked task`); the restore never guesses. Verified on Kind with the mock model:

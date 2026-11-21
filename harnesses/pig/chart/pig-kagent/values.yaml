@@ -49,9 +49,9 @@ substrate:
   # substrateWorkerPool.create=true, which is also what "kagent install" sets up.
   workerPoolRef: kagent-default
   # Per-Harness snapshot location. It must be a location Substrate's object store serves. The
-  # default is the one kagent's own harness documentation uses; Substrate needs the preview gate
-  # PerTemplateSnapshotLocation.
-  snapshotLocation: gs://ate-snapshots/kagent/
+  # default matches kagent v1.0.1's default Harnesses (Substrate's bundled RustFS bucket);
+  # Substrate needs the preview gate PerTemplateSnapshotLocation.
+  snapshotLocation: s3://ate-snapshots/kagent/
 
 agentTemplate:
   # Also the Agent Card description kagent publishes for this Agent.
