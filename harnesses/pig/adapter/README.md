@@ -2,7 +2,7 @@
 
 `kagent-pig` runs [PiG](https://github.com/MichaelKinsy/PiG) as a native Harness of [kagent](https://github.com/kagent-dev/kagent).
 It serves kagent's private A2A endpoint (port 80, `/readyz` on 8081) through kagent's own Go packages
-(`adk/pkg/app`, `harness/runtime/a2a`, `harness/runtime/continuation`, pinned at kagent `v1.0.1`
+(`adk/pkg/app`, `harness/runtime/a2a`, `harness/runtime/continuation`, pinned at
 `v0.0.0-20261111150159-558e3d761d8e`) and drives one `pig --mode rpc` process per turn.
 
 Licence: Apache-2.0 (this directory is part of the byo-ext tree). kagent is Apache-2.0 and PiG and Pi are separate
@@ -111,6 +111,5 @@ they are `${KAGENT_PIG_HDR_n}` / `${PROVIDER_KEY}` references, because PiG runs 
 ## Checks
 
 `kagent-pig -check` validates the bootstrap configuration and the pig binary (path rules above, then `pig version`), then exits
-without touching `/data`. Unit tests for `RevertSession` restore and kagent `v1.0.1` telemetry run directly in this directory
-with `go test -race ./...`; the full fixture suite and opt-in real-pig scenarios live in the Pigpen repository
-(`components/kagent/harness/adapter`).
+without touching `/data`. The Go tests, the PiG v0.7.0 session fixtures and the opt-in real-pig scenarios live in the Pigpen
+repository (`components/kagent/harness/adapter`) and are not part of this exported tree.
